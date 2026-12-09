@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .routers import academic
+
 #Initialise the FastAPI application
 app = FastAPI(title="Mimir API")
 
@@ -16,6 +18,9 @@ app.add_middleware(
     allow_origins=origins,
     allow_methods=["GET"],
 )
+
+#Register application routers.
+app.include_router(academic.router)
 
 #Health check with endpoint
 @app.get("/health")
