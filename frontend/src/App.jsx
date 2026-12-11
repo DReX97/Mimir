@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
 import AcademicNavigation from "./components/AcademicNavigation";
+import PostForm from "./components/PostForm";
+import PostFeed from "./components/PostFeed";
+import { createPost } from "./services/postService";
 import { getAcademicStructure } from "./services/academicService";
 
 import "./App.css";
@@ -13,6 +16,9 @@ function App() {
     //track the selected academic year and module
     const [selectedYearId, setSelectedYearId] = useState(null);
     const [selectedModuleId, setSelectedModuleId] = useState(null);
+
+    //tracks changes that require the discussion feed to reload.
+    const [feedVersion, setFeedVersion] = useState(0);
 
     //store API error messages.
     const [error, setError] = useState("");
@@ -59,6 +65,15 @@ function App() {
     function handleCourseSelect() {
         setSelectedYearId(null);
         setSelectedModuleId(null);
+    }
+
+    // Create a post and refresh the discussion feed.
+    async function handleCreatePost(postData) {
+        await createPost(postData);
+
+        setFeedVersion(
+            currentVersion => currentVersion + 1
+        );
     }
 
 
@@ -128,14 +143,21 @@ function App() {
                             : academicData.course.name}
                     </p>
 
-                    <section className="feed-placeholder">
-                        <h3>Discussion Feed</h3>
+                    <PostForm
+                        key={selectedModuleId ?? "course"}
+                        years={academicData.years}
+                        selectedModuleId={selectedModuleId}
+                        onCreate={handleCreatePost}
+                    />
 
-                        <p>
-                            Post functionality will be available
-                            in a future development stage.
-                        </p>
-                    </section>
+                    <PostFeed
+                        key={`${selectedModuleId ?? "course"}-${feedVersion}`}
+                        courseId={academicData.course.id}
+                        moduleId={selectedModuleId}
+                        modules={academicData.years.flatMap(
+                            year => year.modules
+                        )}
+                    />
 
                 </main>
 
